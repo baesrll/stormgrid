@@ -21,7 +21,7 @@ export default {
     if (hit) return hit;
     try {
       const cameras = (await feed.load())
-        .filter((c) => Number.isFinite(c.lat) && Number.isFinite(c.lon) && (c.image || c.page))
+        .filter((c) => Number.isFinite(c.lat) && Number.isFinite(c.lon) && (c.image || c.video))
         .map((c) => ({ ...c, source: feed.source }));
       const res = json(cameras, 200, 600);
       ctx.waitUntil(caches.default.put(key, res.clone()));

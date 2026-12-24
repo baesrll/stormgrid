@@ -15,7 +15,8 @@ Radar, weather warnings, traffic cameras and storm chaser streams.
 
 ## Cameras
 
-California, New York City, Oregon, Washington, Iowa, Illinois, Maryland, British Columbia and London need no key.
+California, New York City, Oregon, Washington, Iowa, Illinois, Maryland, Delaware, British Columbia and London need no key.
+Live HLS video plays for California, Iowa, Maryland and Delaware; London has short MP4 clips.
 For New York State, add a secret named `NY511_KEY` in the Worker's settings.
 Feeds are listed in `src/feeds.js`. Camera pictures belong to the agencies that publish them; check each agency's terms before a public or commercial launch.
 

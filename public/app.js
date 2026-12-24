@@ -130,28 +130,54 @@ async function loadReports() {
 let cameras = [];
 let shown = 24;
 
-function openCamera(cam) {
-  if (cam.page) return window.open(cam.page, "_blank", "noopener");
-  const view = $("#viewer");
-  const parts = [];
-  parts.push(el("img", { src: cam.image, alt: cam.name }));
-  if (cam.video?.endsWith(".mp4")) {
-    parts.push(el("video", { src: cam.video, controls: true, muted: true, autoplay: true, loop: true }));
-  } else if (cam.video) {
-    parts.push(el("p", {}, el("a", { href: cam.video, target: "_blank", rel: "noopener", textContent: "Open live stream" })));
+let player = null;
+
+function playStream(video, url, status) {
+  const offline = () => { status.textContent = "This camera's stream is offline right now."; };
+  video.addEventListener("playing", () => { status.textContent = "Live"; });
+  video.addEventListener("error", offline);
+  if (url.endsWith(".m3u8") && window.Hls?.isSupported()) {
+    player = new Hls();
+    player.on(Hls.Events.ERROR, (event, data) => { if (data.fatal) offline(); });
+    player.loadSource(url);
+    player.attachMedia(video);
+  } else {
+    // MP4 clips everywhere, and HLS on browsers that play it themselves.
+    video.src = url;
   }
+}
+
+function stopStream() {
+  player?.destroy();
+  player = null;
+  $("#viewer .body").replaceChildren();
+}
+
+function openCamera(cam) {
+  const view = $("#viewer");
+  stopStream();
   view.querySelector("h3").textContent = cam.name;
-  view.querySelector(".body").replaceChildren(...parts);
+  const body = view.querySelector(".body");
+  if (/\.(m3u8|mp4)$/.test(cam.video || "")) {
+    const video = el("video", { controls: true, muted: true, autoplay: true, playsInline: true, loop: cam.video.endsWith(".mp4") });
+    if (cam.image) video.poster = cam.image;
+    const status = el("p", { textContent: "Connecting…" });
+    body.append(video, status);
+    playStream(video, cam.video, status);
+  } else {
+    body.append(el("img", { src: cam.image, alt: cam.name }));
+  }
   view.showModal();
 }
-// Stop video when the viewer closes.
-$("#viewer").onclose = () => $("#viewer .body").replaceChildren();
+$("#viewer").onclose = stopStream;
 
 function matching() {
   const q = $("#camSearch").value.trim().toLowerCase();
   const source = $("#camState").value;
   const bounds = $("#camNear").checked ? map.getBounds() : null;
+  const videoOnly = $("#camVideo").checked;
   return cameras.filter((c) =>
+    (!videoOnly || c.video) &&
     (!source || c.source === source) &&
     (!q || c.name.toLowerCase().includes(q)) &&
     (!bounds || bounds.contains([c.lat, c.lon])));
@@ -163,9 +189,10 @@ function renderCameras() {
     el("li", { className: "card" },
       c.image
         ? el("img", { src: c.image, loading: "lazy", alt: c.name, onclick: () => openCamera(c) })
-        : el("button", { textContent: "Open live video (new tab)", onclick: () => openCamera(c) }),
+        : el("button", { textContent: "Watch live video", onclick: () => openCamera(c) }),
       el("h4", { textContent: c.name }),
-      el("p", { textContent: c.source }))));
+      el("p", { textContent: c.source }),
+      c.image && c.video ? el("button", { textContent: "Watch live video", onclick: () => openCamera(c) }) : "")));
   $("#camMore").hidden = list.length <= shown;
 }
 
@@ -229,6 +256,7 @@ const refilter = () => { shown = 24; renderCameras(); };
 $("#camSearch").oninput = refilter;
 $("#camState").onchange = refilter;
 $("#camNear").onchange = refilter;
+$("#camVideo").onchange = refilter;
 $("#camMore").onclick = () => { shown += 24; renderCameras(); };
 map.on("moveend", () => { drawCameraPins(); if ($("#camNear").checked) refilter(); });
 

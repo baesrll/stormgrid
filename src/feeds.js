@@ -87,11 +87,17 @@ async function illinois(offset) {
     cam(a.CameraDirection === "NONE" ? a.CameraLocation : `${a.CameraLocation} (${a.CameraDirection})`, g.y, g.x, a.SnapShot));
 }
 
-// Maryland has a video page per camera, no still picture, and refuses embedding.
+// Maryland has no still pictures, only streams.
 async function maryland() {
   const data = await getJSON("https://chartexp1.sha.maryland.gov/CHARTExportClientService/getCameraMapDataJSON.do");
   return data.data.filter((c) => c.opStatus === "OK" && c.commMode === "ONLINE")
-    .map((c) => cam(c.description, c.lat, c.lon, null, { page: c.publicVideoURL }));
+    .map((c) => cam(c.description, c.lat, c.lon, null, { video: `https://${c.cctvIp}/rtplive/${c.id}/playlist.m3u8` }));
+}
+
+async function delaware() {
+  const data = await getJSON("https://tmc.deldot.gov/json/videocamera.json");
+  return data.videoCameras.filter((c) => c.enabled && c.urls.m3u8s)
+    .map((c) => cam(c.title, c.lat, c.lon, null, { video: c.urls.m3u8s }));
 }
 
 export function feeds(env) {
@@ -105,6 +111,7 @@ export function feeds(env) {
   for (const n of [0, 1]) add(`ia-${n}`, "Iowa", () => iowa(n * 1000));
   for (const n of [0, 1, 2, 3]) add(`il-${n}`, "Illinois", () => illinois(n * 1000));
   add("md", "Maryland", maryland);
+  add("de", "Delaware", delaware);
   add("bc", "British Columbia", britishColumbia);
   add("london", "London", london);
   return list;

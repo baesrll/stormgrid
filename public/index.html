@@ -41,6 +41,7 @@
     <input id="camSearch" type="search" placeholder="Search road, city or county">
     <select id="camState" aria-label="Camera area"><option value="">All areas</option></select>
     <label><input type="checkbox" id="camNear"> Only in map view</label>
+    <label><input type="checkbox" id="camVideo"> Live video only</label>
   </div>
   <p id="camStatus" class="note">Loading cameras…</p>
   <ul id="camList" class="grid"></ul>
@@ -57,6 +58,7 @@
 <dialog id="viewer"><h3></h3><div class="body"></div><form method="dialog"><button>Close</button></form></dialog>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/hls.js@1.6.0/dist/hls.light.min.js"></script>
 <script src="chasers.js"></script>
 <script src="app.js"></script>
 </body>
