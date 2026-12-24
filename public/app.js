@@ -138,7 +138,15 @@ function playStream(video, url, status) {
   video.addEventListener("error", offline);
   if (url.endsWith(".m3u8") && window.Hls?.isSupported()) {
     player = new Hls();
-    player.on(Hls.Events.ERROR, (event, data) => { if (data.fatal) offline(); });
+    let recovered = false;
+    player.on(Hls.Events.ERROR, (event, data) => {
+      if (!data.fatal) return;
+      // A decoding or buffer fault often clears after one reset.
+      if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !recovered) {
+        recovered = true;
+        player.recoverMediaError();
+      } else offline();
+    });
     player.loadSource(url);
     player.attachMedia(video);
   } else {
