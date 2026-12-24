@@ -20,4 +20,3 @@ button{cursor:pointer}
 .card img,.card iframe{width:100%;aspect-ratio:16/9;object-fit:cover;border:0;border-radius:6px;background:#000;display:block}
 dialog{background:var(--panel);color:var(--text);border:1px solid #34406a;border-radius:10px;width:min(800px,94vw)}
 dialog img,dialog video{width:100%}
-dialog iframe{width:100%;aspect-ratio:16/9;border:0}

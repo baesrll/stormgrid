@@ -87,11 +87,11 @@ async function illinois(offset) {
     cam(a.CameraDirection === "NONE" ? a.CameraLocation : `${a.CameraLocation} (${a.CameraDirection})`, g.y, g.x, a.SnapShot));
 }
 
-// Maryland publishes a video player per camera instead of a still picture.
+// Maryland has a video page per camera, no still picture, and refuses embedding.
 async function maryland() {
   const data = await getJSON("https://chartexp1.sha.maryland.gov/CHARTExportClientService/getCameraMapDataJSON.do");
   return data.data.filter((c) => c.opStatus === "OK" && c.commMode === "ONLINE")
-    .map((c) => cam(c.description, c.lat, c.lon, null, { embed: c.publicVideoURL }));
+    .map((c) => cam(c.description, c.lat, c.lon, null, { page: c.publicVideoURL }));
 }
 
 export function feeds(env) {

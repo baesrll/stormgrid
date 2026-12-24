@@ -131,10 +131,10 @@ let cameras = [];
 let shown = 24;
 
 function openCamera(cam) {
+  if (cam.page) return window.open(cam.page, "_blank", "noopener");
   const view = $("#viewer");
   const parts = [];
-  if (cam.embed) parts.push(el("iframe", { src: cam.embed, title: cam.name, allowFullscreen: true }));
-  else parts.push(el("img", { src: cam.image, alt: cam.name }));
+  parts.push(el("img", { src: cam.image, alt: cam.name }));
   if (cam.video?.endsWith(".mp4")) {
     parts.push(el("video", { src: cam.video, controls: true, muted: true, autoplay: true, loop: true }));
   } else if (cam.video) {
@@ -163,7 +163,7 @@ function renderCameras() {
     el("li", { className: "card" },
       c.image
         ? el("img", { src: c.image, loading: "lazy", alt: c.name, onclick: () => openCamera(c) })
-        : el("button", { textContent: "Watch live video", onclick: () => openCamera(c) }),
+        : el("button", { textContent: "Open live video (new tab)", onclick: () => openCamera(c) }),
       el("h4", { textContent: c.name }),
       el("p", { textContent: c.source }))));
   $("#camMore").hidden = list.length <= shown;
