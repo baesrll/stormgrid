@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StormGrid | Radar, Traffic Cameras and Storm Chasers</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="#radar">STORM<span>GRID</span></a>
+  <nav><a href="#radar">Radar</a><a href="#alerts">Warnings</a><a href="#cameras">Cameras</a><a href="#chasers">Chasers</a></nav>
+</header>
+<div id="now" aria-live="polite">Loading warnings…</div>
+
+<main>
+<section id="radar">
+  <div id="map"></div>
+  <div class="controls">
+    <button id="play">Pause</button>
+    <input id="time" type="range" min="0" max="10" value="10" aria-label="Radar time">
+    <output id="stamp"></output>
+    <label>Opacity <input id="opacity" type="range" min="20" max="100" value="75"></label>
+    <label><input type="checkbox" data-layer="warnings" checked> Warnings</label>
+    <label><input type="checkbox" data-layer="reports" checked> Storm reports</label>
+    <label><input type="checkbox" data-layer="cameras" checked> Cameras</label>
+    <button id="locate">My location</button>
+  </div>
+  <p class="note">Radar: NEXRAD composite from Iowa Environmental Mesonet (continental US). Not for life-safety decisions; use NOAA Weather Radio and local alerts.</p>
+</section>
+
+<section id="alerts">
+  <h2>Active warnings</h2>
+  <ul id="alertList" class="grid"></ul>
+</section>
+
+<section id="cameras">
+  <h2>Traffic cameras</h2>
+  <div class="filters">
+    <input id="camSearch" type="search" placeholder="Search road, city or county">
+    <select id="camState" aria-label="Camera area"><option value="">All areas</option></select>
+    <label><input type="checkbox" id="camNear"> Only in map view</label>
+  </div>
+  <p id="camStatus" class="note">Loading cameras…</p>
+  <ul id="camList" class="grid"></ul>
+  <button id="camMore" hidden>Show more</button>
+</section>
+
+<section id="chasers">
+  <h2>Storm chasers</h2>
+  <p class="note">A player shows video only while the channel is live. StormGrid is not affiliated with these creators.</p>
+  <ul id="chaserList" class="grid"></ul>
+</section>
+</main>
+
+<dialog id="viewer"><h3></h3><div class="body"></div><form method="dialog"><button>Close</button></form></dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="chasers.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
